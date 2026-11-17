@@ -18,3 +18,14 @@
 - [x] **09:40** Lacy reported the landscape preview cut off on the right. Laid out the live page at landscape width (10.2in) with the print CSS applied: the table fits (979px, nothing wider except body and an extension overlay). Local Playwright `page.pdf()` in landscape fits too. Likely the preview window cropping; asked Lacy to check a saved PDF.
 - [x] **09:55** Added the column picker (`cols` URL param, `parseColumns`/`serializeColumns` + 3 tests, 16/16 pass). Table view is now a single table with a heading row per group. Labels column wider; short cells don't wrap. Lint, stylelint and vue-tsc pass. Checked PDFs in table/landscape, table/portrait with custom columns, and compact.
 - [x] **10:05** Commit 652a13054 deployed to docker-apps (build exit 0, container up). The live page shows one table, 20 group rows and the picker. Rollback tag `aspendora/vikunja:pre-print-2026-11-17` is still there.
+
+## 2026-11-17: Stats page, test failures, upstream check (times US Central)
+
+- [x] **14:55** Lacy asked for stats such as how many tasks are open. Vikunja has no stats view; the live board had 322 open tasks. Lacy approved building and deploying a Stats page.
+- [x] **15:05** Added `helpers/taskStats.ts` (+7 tests) and `views/tasks/TaskStats.vue`, route `/tasks/stats`, sidebar link, `faChartColumn`, `task.stats.*` strings. Chart colours checked with the dataviz palette validator (light and dark pass). See `docs/task-stats.md`.
+- [x] **15:10** Checked locally with seeded data at desktop, phone width and dark theme. Fixed narrow bar column, "0 days overdue", and overlapping week labels on phones.
+- [x] **15:13** Commit 9888c3b71. Tagged rollback image `aspendora/vikunja:pre-stats-2026-11-17`, rsynced, `docker build` exit 0, `docker compose up -d`; container up, live router chunk contains `tasks/stats`.
+- [x] **15:18** Test failures examined. Cause of 409 failing unit tests: this Mac runs Node 26, whose own global `localStorage` (undefined without `--localstorage-file`) hides happy-dom's. Fix: vitest `execArgv: ['--no-experimental-webstorage']`. The "already failing" TaskDetailView test had the same cause. The last failure was real: the rebrand changed `useTitle()` but not `helpers/setTitle()`, so Upcoming, Print and Stats tabs said "| Vikunja". Both now use `APP_TITLE`. All 2559 unit tests pass on Node 24 and 26. Commit 923c674d0, deployed (build exit 0, container up).
+- [x] **15:20** Fixed the 4 pre-existing ESLint errors in `frontend/vite.config.ts` (commit 316013759; config-only, not redeployed). Frontend lint: 0 errors, 14 upstream `vue/require-default-prop` warnings.
+- [x] **15:22** Upstream: v2.8.0 released 2026-11-05 (19 security fixes, trash bin, SSO-to-local account linking). Fork is v2.7.1 + 340 upstream commits behind; dry-run merge is clean. It adds 10 DB migrations (one-way), so the upgrade waits for Lacy's go-ahead and a DB backup.
+- Next: Lacy decides on the v2.8.0 upgrade and when.
