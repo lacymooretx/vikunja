@@ -12,3 +12,9 @@
 - [x] **09:15** Committed ac0de410c. On docker-apps: tagged the old image `aspendora/vikunja:pre-print-2026-11-17` (rollback), rsynced the source, `docker build` (exit 0), `docker compose up -d`. The container is up, `/api/v1/info` reports v2.7.1-aspendora, and the live bundle contains the `tasks.print` route.
 - [x] **09:20** Added a "Print open tasks" section to Hudu runbook article 681 and read it back.
 - Next: Lacy picks a preferred layout, then make it the default.
+
+## 2026-11-17: Print page columns + landscape report
+
+- [x] **09:40** Lacy reported the landscape preview cut off on the right. Laid out the live page at landscape width (10.2in) with the print CSS applied: the table fits (979px, nothing wider except body and an extension overlay). Local Playwright `page.pdf()` in landscape fits too. Likely the preview window cropping; asked Lacy to check a saved PDF.
+- [x] **09:55** Added the column picker (`cols` URL param, `parseColumns`/`serializeColumns` + 3 tests, 16/16 pass). Table view is now a single table with a heading row per group. Labels column wider; short cells don't wrap. Lint, stylelint and vue-tsc pass. Checked PDFs in table/landscape, table/portrait with custom columns, and compact.
+- [x] **10:05** Commit 652a13054 deployed to docker-apps (build exit 0, container up). The live page shows one table, 20 group rows and the picker. Rollback tag `aspendora/vikunja:pre-print-2026-11-17` is still there.

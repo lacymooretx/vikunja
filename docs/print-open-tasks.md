@@ -12,6 +12,7 @@ on-page options. Pressing **Print** (or Cmd+P) prints only the list: the sidebar
 | Detail | Compact checklist · Table (default) · Full detail with descriptions | `detail=compact\|standard\|full` |
 | Group by | Nothing · Project (default) · Due date (Overdue / Today / Next 7 days / Later / None) · Priority | `group=none\|project\|due\|priority` |
 | Sort by | Due date (default) · Priority · Title | `sort=due\|priority\|title` |
+| Columns | ID, Project, Due Date, Start Date, End Date, Priority, Progress, Assignees, Labels (default: ID, Project, Due, Priority, Assignees, Labels) | `cols=identifier,due,labels` (`cols=none` = title only) |
 | Only tasks assigned to me | on/off | `mine=true` |
 
 All options are in the URL, so you can bookmark a layout you like, e.g.
@@ -29,6 +30,8 @@ All options are in the URL, so you can bookmark a layout you like, e.g.
 - Manual: open `/tasks/print` and try each option, then use the browser's print preview.
 
 ## Notes / rollback
+- The Table view is one `<table>` with a heading row per group, so columns line up across groups and pages. Project is left out as a column when grouping by project.
+- Chrome's print preview can crop a landscape page in a short window; the saved PDF is not cropped. Checked 2026-11-17 by laying out the live page at landscape width and with Playwright `page.pdf()`.
 - Fetches all open tasks once (all pages), then filters by project and assignee in the browser.
 - Descriptions are printed as plain text; formatting and images are dropped.
 - Rollback: revert the commit. Nothing on the server or in the database changes.
