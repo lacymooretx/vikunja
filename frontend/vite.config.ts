@@ -116,6 +116,9 @@ function getBuildConfig(env: Record<string, string>) {
 		test: {
 			environment: 'happy-dom',
 			setupFiles: ['./src/test-setup.ts'],
+			// Node 25+ has its own global localStorage, which is undefined without
+			// --localstorage-file and hides happy-dom's, so storage tests fail there.
+			execArgv: ['--no-experimental-webstorage'],
 			exclude: [...configDefaults.exclude, 'e2e/**'],
 			'vitest.commandLine': 'pnpm test:unit',
 		},

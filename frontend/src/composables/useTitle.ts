@@ -1,5 +1,6 @@
 import {computed, toValue, type MaybeRef, type MaybeRefOrGetter} from 'vue'
 
+import {APP_TITLE} from '@/helpers/setTitle'
 import {useTitle as useTitleVueUse, type UseTitleOptions, type ReadonlyRefOrGetter} from '@vueuse/core'
 
 export function useTitle(
@@ -13,8 +14,8 @@ export function useTitle(
 
 	const completeTitle = computed(() =>
 		(typeof pageTitle.value === 'undefined' || pageTitle.value === '')
-			? 'Aspendora Tasks'
-			: `${pageTitle.value} | Aspendora Tasks`,
+			? APP_TITLE
+			: `${pageTitle.value} | ${APP_TITLE}`,
 	)
 
 	return useTitleVueUse(completeTitle, options)
