@@ -235,6 +235,11 @@ const router = createRouter({
 			}),
 		},
 		{
+			path: '/tasks/print',
+			name: 'tasks.print',
+			component: () => import('@/views/tasks/PrintTasks.vue'),
+		},
+		{
 			// Redirect old list routes to the respective project routes
 			// see: https://router.vuejs.org/guide/essentials/dynamic-matching.html#catch-all-404-not-found-route
 			path: '/lists:pathMatch(.*)*',

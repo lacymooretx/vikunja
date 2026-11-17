@@ -863,7 +863,8 @@
     "home": "Vikunja home",
     "toggleChildProjects": "Toggle sub-projects",
     "main": "Main navigation",
-    "savedFilters": "Saved filters"
+    "savedFilters": "Saved filters",
+    "print": "Print"
   },
   "misc": {
     "loading": "Loading…",
@@ -1361,6 +1362,43 @@
       "dateTime": "Combine any of the date formats with \"{time}\" (or {timePM}) to set a time.",
       "repeats": "Repeating tasks",
       "repeatsDescription": "To set a task as repeating in an interval, simply add '{suffix}' to the task text. The amount needs to be a number and can be omitted to use just the type (see examples)."
+    },
+    "print": {
+      "options": "Print options",
+      "scope": "Tasks from",
+      "allProjects": "All projects",
+      "detail": "Detail",
+      "groupBy": "Group by",
+      "sortBy": "Sort by",
+      "onlyMine": "Only tasks assigned to me",
+      "print": "Print",
+      "heading": "Open tasks: {scope}",
+      "count": "{count} open task | {count} open tasks",
+      "printedAt": "printed {date}",
+      "noPriority": "No priority",
+      "details": {
+        "compact": "Compact checklist",
+        "standard": "Table",
+        "full": "Full detail with descriptions"
+      },
+      "groups": {
+        "none": "Nothing",
+        "project": "Project",
+        "due": "Due date",
+        "priority": "Priority"
+      },
+      "sorts": {
+        "due": "Due date",
+        "priority": "Priority",
+        "title": "Title"
+      },
+      "due": {
+        "overdue": "Overdue",
+        "today": "Due today",
+        "thisWeek": "Due in the next 7 days",
+        "later": "Due later",
+        "none": "No due date"
+      }
     }
   },
   "team": {

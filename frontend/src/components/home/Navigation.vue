@@ -42,6 +42,14 @@
 					</RouterLink>
 				</li>
 				<li>
+					<RouterLink :to="{ name: 'tasks.print'}">
+						<span class="menu-item-icon icon">
+							<Icon icon="print" />
+						</span>
+						{{ $t('navigation.print') }}
+					</RouterLink>
+				</li>
+				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.projects"
 						:to="{ name: 'projects.index'}"

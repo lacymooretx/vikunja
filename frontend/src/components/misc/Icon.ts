@@ -1,6 +1,7 @@
 import {library} from '@fortawesome/fontawesome-svg-core'
 import {
 	faAlignLeft,
+	faPrint,
 	faAngleLeft,
 	faAngleRight,
 	faAnglesUp,
@@ -111,6 +112,7 @@ import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome'
 
 import type {FontAwesomeIcon as FontAwesomeIconFixedTypes} from '@/types/vue-fontawesome'
 
+library.add(faPrint)
 library.add(faBold)
 library.add(faUndo)
 library.add(faRedo)
