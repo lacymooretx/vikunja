@@ -50,6 +50,14 @@
 					</RouterLink>
 				</li>
 				<li>
+					<RouterLink :to="{ name: 'tasks.stats'}">
+						<span class="menu-item-icon icon">
+							<Icon icon="chart-column" />
+						</span>
+						{{ $t('navigation.stats') }}
+					</RouterLink>
+				</li>
+				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.projects"
 						:to="{ name: 'projects.index'}"

@@ -240,6 +240,11 @@ const router = createRouter({
 			component: () => import('@/views/tasks/PrintTasks.vue'),
 		},
 		{
+			path: '/tasks/stats',
+			name: 'tasks.stats',
+			component: () => import('@/views/tasks/TaskStats.vue'),
+		},
+		{
 			// Redirect old list routes to the respective project routes
 			// see: https://router.vuejs.org/guide/essentials/dynamic-matching.html#catch-all-404-not-found-route
 			path: '/lists:pathMatch(.*)*',
