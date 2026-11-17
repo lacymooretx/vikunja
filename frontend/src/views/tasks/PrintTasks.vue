@@ -37,6 +37,18 @@
 					/>
 				</FormField>
 			</div>
+			<FormField :label="$t('project.table.columns')">
+				<div class="print-columns">
+					<FancyCheckbox
+						v-for="col in PRINT_COLUMNS"
+						:key="col"
+						:model-value="columns.includes(col)"
+						@update:modelValue="v => toggleColumn(col, v)"
+					>
+						{{ columnLabel(col) }}
+					</FancyCheckbox>
+				</div>
+			</FormField>
 			<div class="print-options-row">
 				<FancyCheckbox
 					:model-value="onlyMine"
@@ -75,153 +87,149 @@
 			{{ $t('task.show.noTasks') }}
 		</p>
 
-		<section
-			v-for="g in (loading ? [] : groups)"
-			:key="g.key"
-			class="print-group"
+		<!-- Table: one table for every group so the columns line up on every page -->
+		<table
+			v-else-if="detail === 'standard'"
+			class="print-table"
 		>
-			<h2
-				v-if="group !== 'none'"
-				class="print-group-title"
-			>
-				{{ groupLabel(g.key) }}
-				<span class="print-group-count">({{ g.tasks.length }})</span>
-			</h2>
-
-			<!-- Compact: one line per task, like a checklist -->
-			<ul
-				v-if="detail === 'compact'"
-				class="print-checklist"
-			>
-				<li
-					v-for="task in g.tasks"
-					:key="task.id"
-				>
-					<span
-						class="print-box"
-						aria-hidden="true"
-					/>
-					<span class="print-title">{{ task.title }}</span>
-					<span
-						v-if="dueText(task)"
-						class="print-due"
-						:class="{'is-overdue': isOverdue(task)}"
-					>{{ dueText(task) }}</span>
-				</li>
-			</ul>
-
-			<!-- Standard: a table -->
-			<table
-				v-else-if="detail === 'standard'"
-				class="print-table"
-			>
-				<thead>
-					<tr>
-						<th class="col-box" />
-						<th>{{ $t('task.attributes.title') }}</th>
-						<th v-if="showProjectColumn">
-							{{ $t('task.attributes.project') }}
-						</th>
-						<th>{{ $t('task.attributes.dueDate') }}</th>
-						<th>{{ $t('task.attributes.priority') }}</th>
-						<th>{{ $t('task.attributes.assignees') }}</th>
-						<th>{{ $t('task.attributes.labels') }}</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr
-						v-for="task in g.tasks"
-						:key="task.id"
+			<thead>
+				<tr>
+					<th class="col-box" />
+					<th class="col-title">
+						{{ $t('task.attributes.title') }}
+					</th>
+					<th
+						v-for="col in fieldColumns"
+						:key="col"
+						:class="`col-${col}`"
 					>
-						<td class="col-box">
-							<span
-								class="print-box"
-								aria-hidden="true"
-							/>
-						</td>
-						<td>
-							<span
-								v-if="task.identifier"
-								class="print-identifier"
-							>{{ task.identifier }}</span>
-							{{ task.title }}
-						</td>
-						<td v-if="showProjectColumn">
-							{{ projectPath(task.project_id) }}
-						</td>
-						<td :class="{'is-overdue': isOverdue(task)}">
-							{{ dueText(task) }}
-						</td>
-						<td>{{ priorityText(task.priority) }}</td>
-						<td>{{ assigneeText(task) }}</td>
-						<td>{{ labelText(task) }}</td>
-					</tr>
-				</tbody>
-			</table>
-
-			<!-- Full: one block per task with its description -->
-			<template v-else>
-				<article
+						{{ columnLabel(col) }}
+					</th>
+				</tr>
+			</thead>
+			<tbody
+				v-for="g in groups"
+				:key="g.key"
+			>
+				<tr
+					v-if="group !== 'none'"
+					class="print-group-row"
+				>
+					<th :colspan="fieldColumns.length + 2">
+						{{ groupLabel(g.key) }}
+						<span class="print-group-count">({{ g.tasks.length }})</span>
+					</th>
+				</tr>
+				<tr
 					v-for="task in g.tasks"
 					:key="task.id"
-					class="print-task"
 				>
-					<h3 class="print-task-title">
+					<td class="col-box">
 						<span
 							class="print-box"
 							aria-hidden="true"
 						/>
+					</td>
+					<td class="col-title">
 						<span
-							v-if="task.identifier"
+							v-if="showIdentifier && task.identifier"
 							class="print-identifier"
 						>{{ task.identifier }}</span>
 						{{ task.title }}
-					</h3>
-					<dl class="print-task-meta">
-						<template v-if="showProjectColumn">
-							<dt>{{ $t('task.attributes.project') }}</dt>
-							<dd>{{ projectPath(task.project_id) }}</dd>
-						</template>
-						<template v-if="dueText(task)">
-							<dt>{{ $t('task.attributes.dueDate') }}</dt>
-							<dd :class="{'is-overdue': isOverdue(task)}">
-								{{ dueText(task) }}
-							</dd>
-						</template>
-						<template v-if="dateText(task.start_date)">
-							<dt>{{ $t('task.attributes.startDate') }}</dt>
-							<dd>{{ dateText(task.start_date) }}</dd>
-						</template>
-						<template v-if="dateText(task.end_date)">
-							<dt>{{ $t('task.attributes.endDate') }}</dt>
-							<dd>{{ dateText(task.end_date) }}</dd>
-						</template>
-						<template v-if="task.priority > 0">
-							<dt>{{ $t('task.attributes.priority') }}</dt>
-							<dd>{{ priorityText(task.priority) }}</dd>
-						</template>
-						<template v-if="task.percent_done > 0">
-							<dt>{{ $t('task.attributes.percentDone') }}</dt>
-							<dd>{{ Math.round(task.percent_done * 100) }}%</dd>
-						</template>
-						<template v-if="task.assignees.length">
-							<dt>{{ $t('task.attributes.assignees') }}</dt>
-							<dd>{{ assigneeText(task) }}</dd>
-						</template>
-						<template v-if="task.labels.length">
-							<dt>{{ $t('task.attributes.labels') }}</dt>
-							<dd>{{ labelText(task) }}</dd>
-						</template>
-					</dl>
-					<p
-						v-if="descriptionToText(task.description)"
-						class="print-task-description"
+					</td>
+					<td
+						v-for="col in fieldColumns"
+						:key="col"
+						:class="[`col-${col}`, {'is-overdue': col === 'due' && isOverdue(task)}]"
 					>
-						{{ descriptionToText(task.description) }}
-					</p>
-				</article>
-			</template>
-		</section>
+						{{ cellText(task, col) }}
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<template v-else>
+			<section
+				v-for="g in groups"
+				:key="g.key"
+				class="print-group"
+			>
+				<h2
+					v-if="group !== 'none'"
+					class="print-group-title"
+				>
+					{{ groupLabel(g.key) }}
+					<span class="print-group-count">({{ g.tasks.length }})</span>
+				</h2>
+
+				<!-- Compact: one line per task, like a checklist -->
+				<ul
+					v-if="detail === 'compact'"
+					class="print-checklist"
+				>
+					<li
+						v-for="task in g.tasks"
+						:key="task.id"
+					>
+						<span
+							class="print-box"
+							aria-hidden="true"
+						/>
+						<span class="print-title">
+							<span
+								v-if="showIdentifier && task.identifier"
+								class="print-identifier"
+							>{{ task.identifier }}</span>
+							{{ task.title }}
+						</span>
+						<span
+							v-for="col in fieldColumns.filter(c => cellText(task, c))"
+							:key="col"
+							class="print-inline-field"
+							:class="{'is-overdue': col === 'due' && isOverdue(task)}"
+						>{{ cellText(task, col) }}</span>
+					</li>
+				</ul>
+
+				<!-- Full: one block per task with its description -->
+				<template v-else>
+					<article
+						v-for="task in g.tasks"
+						:key="task.id"
+						class="print-task"
+					>
+						<h3 class="print-task-title">
+							<span
+								class="print-box"
+								aria-hidden="true"
+							/>
+							<span
+								v-if="showIdentifier && task.identifier"
+								class="print-identifier"
+							>{{ task.identifier }}</span>
+							{{ task.title }}
+						</h3>
+						<dl class="print-task-meta">
+							<template
+								v-for="col in fieldColumns.filter(c => cellText(task, c))"
+								:key="col"
+							>
+								<dt>{{ columnLabel(col) }}</dt>
+								<dd :class="{'is-overdue': col === 'due' && isOverdue(task)}">
+									{{ cellText(task, col) }}
+								</dd>
+							</template>
+						</dl>
+						<p
+							v-if="descriptionToText(task.description)"
+							class="print-task-description"
+						>
+							{{ descriptionToText(task.description) }}
+						</p>
+					</article>
+				</template>
+			</section>
+		</template>
 	</div>
 </template>
 
@@ -244,6 +252,10 @@ import {
 	PRINT_DETAIL,
 	PRINT_GROUP,
 	PRINT_SORT,
+	PRINT_COLUMNS,
+	type PrintColumn,
+	parseColumns,
+	serializeColumns,
 	descriptionToText,
 	groupTasks,
 	parseDueDate,
@@ -266,6 +278,17 @@ const projectId = computed(() => {
 	const id = Number(route.query.project)
 	return Number.isInteger(id) && id > 0 ? id : 0
 })
+
+const columns = computed(() => parseColumns(route.query.cols))
+const showIdentifier = computed(() => columns.value.includes('identifier'))
+/** The selected columns that get a cell of their own; project is left out when it is already the group heading. */
+const fieldColumns = computed(() => columns.value.filter(c =>
+	c !== 'identifier' && !(c === 'project' && group.value === 'project')))
+
+function toggleColumn(col: PrintColumn, on: boolean) {
+	const next = on ? [...columns.value, col] : columns.value.filter(c => c !== col)
+	setOption('cols', serializeColumns(next))
+}
 
 function setOption(key: string, value: string) {
 	router.replace({query: {...route.query, [key]: value}})
@@ -319,9 +342,6 @@ const printedAt = formatDate(now, 'lll')
 
 const groups = computed(() => groupTasks(visibleTasks.value, group.value, now, projectPath))
 
-const showProjectColumn = computed(() => group.value !== 'project'
-	&& (projectScope.value === null || projectScope.value.size > 1))
-
 function projectPath(id: number): string {
 	const project = projectList.projects[id]
 	if (!project) return `#${id}`
@@ -368,6 +388,36 @@ function isOverdue(task: TaskResponse): boolean {
 function dateText(value: string | null | undefined): string {
 	const date = parseDueDate(value)
 	return date ? formatDate(date, 'll') : ''
+}
+
+const COLUMN_LABELS: Record<PrintColumn, string> = {
+	identifier: 'misc.id',
+	project: 'task.attributes.project',
+	due: 'task.attributes.dueDate',
+	start: 'task.attributes.startDate',
+	end: 'task.attributes.endDate',
+	priority: 'task.attributes.priority',
+	progress: 'task.attributes.percentDone',
+	assignees: 'task.attributes.assignees',
+	labels: 'task.attributes.labels',
+}
+
+function columnLabel(col: PrintColumn): string {
+	return t(COLUMN_LABELS[col])
+}
+
+function cellText(task: TaskResponse, col: PrintColumn): string {
+	switch (col) {
+		case 'identifier': return task.identifier
+		case 'project': return projectPath(task.project_id)
+		case 'due': return dueText(task)
+		case 'start': return dateText(task.start_date)
+		case 'end': return dateText(task.end_date)
+		case 'priority': return priorityText(task.priority)
+		case 'progress': return task.percent_done > 0 ? `${Math.round(task.percent_done * 100)}%` : ''
+		case 'assignees': return assigneeText(task)
+		case 'labels': return labelText(task)
+	}
 }
 
 function dueText(task: TaskResponse): string {
@@ -475,17 +525,11 @@ watchEffect(() => setTitle(heading.value))
 	.print-title {
 		flex: 1;
 	}
-
-	.print-due {
-		font-size: .875rem;
-		white-space: nowrap;
-	}
 }
 
 .print-table {
 	inline-size: 100%;
 	border-collapse: collapse;
-	table-layout: fixed;
 	font-size: .9rem;
 
 	th, td {
@@ -495,9 +539,10 @@ watchEffect(() => setTitle(heading.value))
 		vertical-align: top;
 	}
 
-	th {
+	thead th {
 		font-weight: 600;
 		border-block-end-width: 2px;
+		white-space: nowrap;
 	}
 
 	thead {
@@ -508,14 +553,59 @@ watchEffect(() => setTitle(heading.value))
 		break-inside: avoid;
 	}
 
+	// Short values stay on one line; the title takes the remaining width.
+	td {
+		white-space: nowrap;
+	}
+
 	.col-box {
 		inline-size: 1.75rem;
 	}
 
-	// Fixed widths keep columns aligned from one group to the next.
-	th:nth-child(n + 3) {
-		inline-size: 14%;
+	.col-title {
+		white-space: normal;
+		inline-size: auto;
 	}
+
+	.col-project,
+	.col-assignees,
+	.col-labels {
+		white-space: normal;
+	}
+
+	.col-project {
+		inline-size: 16%;
+	}
+
+	.col-assignees {
+		inline-size: 12%;
+	}
+
+	.col-labels {
+		inline-size: 24%;
+	}
+}
+
+.print-group-row th {
+	padding-block-start: 1rem;
+	font-size: 1.05rem;
+	font-weight: 600;
+	border-block-end: 2px solid currentColor;
+	break-after: avoid;
+}
+
+.print-columns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem 1rem;
+}
+
+.print-inline-field {
+	min-inline-size: 6.5rem;
+	text-align: end;
+	font-size: .875rem;
+	white-space: nowrap;
+	color: var(--grey-600);
 }
 
 .print-task {

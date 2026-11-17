@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import type {TaskResponse} from '@/client/queries/tasks'
-import {descriptionToText, dueBucket, groupTasks, parseDueDate, pickOption, sortTasks} from './printTasks'
+import {DEFAULT_PRINT_COLUMNS, descriptionToText, dueBucket, groupTasks, parseColumns, parseDueDate, pickOption, serializeColumns, sortTasks} from './printTasks'
 
 function task(id: number, fields: Partial<TaskResponse> = {}): TaskResponse {
 	return {
@@ -112,5 +112,22 @@ describe('descriptionToText', () => {
 	it('handles empty input', () => {
 		expect(descriptionToText('')).toBe('')
 		expect(descriptionToText('<p></p>')).toBe('')
+	})
+})
+
+describe('columns', () => {
+	it('uses the defaults when nothing is chosen', () => {
+		expect(parseColumns(undefined)).toEqual(DEFAULT_PRINT_COLUMNS)
+		expect(parseColumns('')).toEqual(DEFAULT_PRINT_COLUMNS)
+	})
+
+	it('keeps known columns in print order and drops unknown ones', () => {
+		expect(parseColumns('labels,bogus,due')).toEqual(['due', 'labels'])
+	})
+
+	it('round-trips through the URL, including no columns', () => {
+		expect(parseColumns(serializeColumns(['labels', 'start']))).toEqual(['start', 'labels'])
+		expect(serializeColumns([])).toBe('none')
+		expect(parseColumns('none')).toEqual([])
 	})
 })

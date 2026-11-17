@@ -9,6 +9,22 @@ export type PrintGroup = typeof PRINT_GROUP[number]
 export const PRINT_SORT = ['due', 'priority', 'title'] as const
 export type PrintSort = typeof PRINT_SORT[number]
 
+/** Optional fields; the title is always printed. Order here is the print order. */
+export const PRINT_COLUMNS = ['identifier', 'project', 'due', 'start', 'end', 'priority', 'progress', 'assignees', 'labels'] as const
+export type PrintColumn = typeof PRINT_COLUMNS[number]
+export const DEFAULT_PRINT_COLUMNS: PrintColumn[] = ['identifier', 'project', 'due', 'priority', 'assignees', 'labels']
+
+/** Reads the `cols` URL value: missing means the defaults, `none` means no optional columns. */
+export function parseColumns(value: unknown): PrintColumn[] {
+	if (typeof value !== 'string' || value === '') return [...DEFAULT_PRINT_COLUMNS]
+	const wanted = new Set(value.split(','))
+	return PRINT_COLUMNS.filter(c => wanted.has(c))
+}
+
+export function serializeColumns(columns: readonly PrintColumn[]): string {
+	return columns.length ? PRINT_COLUMNS.filter(c => columns.includes(c)).join(',') : 'none'
+}
+
 export type DueBucket = 'overdue' | 'today' | 'thisWeek' | 'later' | 'none'
 const DUE_BUCKET_ORDER: DueBucket[] = ['overdue', 'today', 'thisWeek', 'later', 'none']
 
