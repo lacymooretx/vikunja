@@ -35,3 +35,9 @@
 - [x] **15:34** Deployed with `RELEASE_VERSION=v2.8.0-aspendora`: build exit 0, "Ran all migrations successfully", 745 tasks before and after, `/api/v1/info` = v2.8.0-aspendora, no error log lines, MCP `list_tasks` works, live router has `/trash`, `tasks/print`, `tasks/stats`.
 - Rollback (only if needed): stop vikunja, restore the dump with `pg_restore --clean -d vikunja_db`, retag `pre-v2.8.0-2026-11-17` as `:local`, `docker compose up -d`. The image alone is not enough because the migrations changed the schema.
 - Not pushed to GitHub (origin); push when Lacy asks.
+
+## 2026-11-19: Marketing tasks not visible (times US Central)
+
+- [x] **09:42 CST** Lacy couldn't see the MKT tasks. The 25 tasks (MKT-1 … MKT-25) exist in project 23 "Marketing", owned by the `claude` user, but the project wasn't shared with team "Aspendora" (id 1), so it was hidden from Lacy. Hudu (22) and Sales (24) had the same problem; all other projects were shared (Inbox 2 is claude's own and stays unshared).
+- [x] **09:43** Shared 22, 23 and 24 with team 1, admin (`PUT /projects/{id}/teams {"team_id":1,"permission":2}`); read back, all three list the team.
+- Cause: the deployed vikunja-mcp has `VIKUNJA_SHARE_TEAM_IDS=1`, so `create_project` shares automatically. These projects were created on 2026-11-03 some other way, most likely the raw `vikunja_call PUT /projects`, which doesn't share.
