@@ -42,3 +42,12 @@
 - [x] **09:43** Shared 22, 23 and 24 with team 1, admin (`PUT /projects/{id}/teams {"team_id":1,"permission":2}`); read back, all three list the team.
 - Cause: the deployed vikunja-mcp has `VIKUNJA_SHARE_TEAM_IDS=1`, so `create_project` shares automatically. These projects were created on 2026-11-03 some other way, most likely the raw `vikunja_call PUT /projects`, which doesn't share.
 - [x] **09:50** Lacy: "do the needful". vikunja-mcp now shares projects created via `vikunja_call PUT /projects` too (commit f1e1c5f in `~/code/vikunja-mcp`, deployed, live-tested with a throwaway project 26, since deleted). Details in that repo's runlog.
+
+## 2026-11-22: Handoff before Mac reboot (times US Central)
+
+- Asked by the portal session (for Lacy) to stop work before a reboot. Nothing was running from this session: no dev servers, builds, tests, Docker work or agents. Local test servers were stopped on 2026-11-17.
+- Done: Print page, Stats page, test and lint fixes, v2.8.0 upgrade (all deployed); Marketing/Sales/Hudu projects shared with the team; vikunja-mcp `vikunja_call PUT /projects` auto-share (deployed 2026-11-19, live-tested).
+- In progress: nothing.
+- Uncommitted: nothing, in `~/code/vikunja` or `~/code/vikunja-mcp`.
+- Not pushed: branch `aspendora` here and `master` in vikunja-mcp. Push only when Lacy asks.
+- Open offers (not requested): make a Print layout the default once Lacy picks one; clean up the 14 upstream lint warnings.
