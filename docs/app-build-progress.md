@@ -24,4 +24,4 @@ Verification (2026-11-30, CST):
 
 Docs: `docs/sorting-and-done-tasks.md`.
 
-Status: **Approved and deployed 2026-11-30 ~23:00 CST.** Commit 656719d26 (not pushed). Rollback image `aspendora/vikunja:pre-sorting-2026-11-30`. Verified live (bundle contains the new code; Kanban API sorts by priority). Hudu runbook article 681 updated.
+Status: **Approved and deployed 2026-11-30 ~23:00 CST.** Commit 656719d26 (pushed to Gitea 23:12). Rollback image `aspendora/vikunja:pre-sorting-2026-11-30`. Verified live (bundle contains the new code; Kanban API sorts by priority). Hudu runbook article 681 updated.

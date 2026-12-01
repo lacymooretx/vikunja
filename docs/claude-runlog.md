@@ -78,4 +78,4 @@ Notes: a view's sort was stored by the API but ignored (`pkg/models/task_collect
 - [x] **23:05** Live API check: ControlR Kanban (view 12) with `sort_by=priority,due_date` returns all 3 buckets priority-sorted.
 - [x] **23:06** Gitea session moved this repo's `origin` to `git@git.aspendora.com:forks/vikunja.git` (GitHub is now a push mirror; never push to GitHub directly, never use "Sync fork"). 656719d26 is still local, ahead 1.
 - [x] **23:08** Added "Sorting boards and hiding finished tasks" to Hudu runbook article 681 and read it back.
-- Next: push only when Lacy asks (`git push` now goes to Gitea).
+- [x] **23:12** Lacy said "Go": pushed 656719d26 and 609efe563 to origin (Gitea, `forks/vikunja`), e94df5069..609efe563. GitHub gets it via the Gitea push mirror.
