@@ -24,4 +24,4 @@ Verification (2026-11-30, CST):
 
 Docs: `docs/sorting-and-done-tasks.md`.
 
-Status: **PHASE COMPLETE — awaiting approval to proceed** (commit + deploy to tasks.aspendora.com, then Hudu how-to).
+Status: **Approved and deployed 2026-11-30 ~23:00 CST.** Commit 656719d26 (not pushed). Rollback image `aspendora/vikunja:pre-sorting-2026-11-30`. Verified live (bundle contains the new code; Kanban API sorts by priority). Hudu runbook article 681 updated.
