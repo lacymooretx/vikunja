@@ -46,10 +46,33 @@ beforeEach(() => {
 	)
 })
 
-import {useTaskList, buildStoredQuery} from './useTaskList'
+import {useTaskList, buildStoredQuery, withDoneHidden, type TaskListOptions} from './useTaskList'
 import {useViewFiltersStore} from '@/stores/viewFilters'
 
 enableAutoUnmount(afterEach)
+
+describe('withDoneHidden', () => {
+	it('leaves the filter alone when done tasks are shown', () => {
+		expect(withDoneHidden('priority >= 3', false)).toBe('priority >= 3')
+	})
+
+	it('hides done tasks when there is no filter', () => {
+		expect(withDoneHidden('', true)).toBe('done = false')
+		expect(withDoneHidden(undefined, true)).toBe('done = false')
+	})
+
+	it('adds done = false to an existing filter', () => {
+		expect(withDoneHidden('priority >= 3 || labels in 1', true)).toBe('(priority >= 3 || labels in 1) && done = false')
+	})
+
+	it('respects a filter that already asks about done', () => {
+		expect(withDoneHidden('done = true', true)).toBe('done = true')
+	})
+
+	it('does not mistake done_at for done', () => {
+		expect(withDoneHidden('done_at > 2026-01-01', true)).toBe('(done_at > 2026-01-01) && done = false')
+	})
+})
 
 describe('buildStoredQuery', () => {
 	it('includes sort when set', () => {
@@ -94,7 +117,7 @@ function listRequests() {
 	}))
 }
 
-async function mountTaskList(query: Record<string, string>): Promise<Router> {
+async function mountTaskList(query: Record<string, string>, options: TaskListOptions = {}): Promise<Router> {
 	const router = createRouter({
 		history: createMemoryHistory(),
 		routes: [{path: '/', name: 'home', component: {render: () => null}}],
@@ -104,7 +127,7 @@ async function mountTaskList(query: Record<string, string>): Promise<Router> {
 
 	const TestComponent = defineComponent({
 		setup() {
-			useTaskList(() => 1, () => 1)
+			useTaskList(() => 1, () => 1, undefined, undefined, options)
 			return () => h('div')
 		},
 	})
@@ -145,6 +168,13 @@ describe('useTaskList sort handling for relevance ranking', () => {
 		await mountTaskList({page})
 
 		expect(lastQuery().page).toBe(1)
+	})
+
+	it('hides done tasks when asked and keeps the url filter clean', async () => {
+		const router = await mountTaskList({filter: 'priority >= 3'}, {hideDone: true})
+
+		expect(lastQuery().filter).toBe('(priority >= 3) && done = false')
+		expect(router.currentRoute.value.query.filter).toBe('priority >= 3')
 	})
 
 	it('sends the default sort when not searching', async () => {

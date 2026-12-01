@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onBeforeMount, ref, watch} from 'vue'
+import {computed, onBeforeMount, ref, watch} from 'vue'
 
 import type {ProjectView, ProjectViewWritable, TaskCollection} from '@/client/generated'
 import type {EditableTaskCollection} from '@/types/EditableTaskCollection'
@@ -12,6 +12,12 @@ import {
 import {hasFilterQuery, transformFilterStringForApi, transformFilterStringFromApi} from '@/helpers/filters'
 import {useLabels} from '@/composables/useLabels'
 import {useProjects} from '@/composables/useProjects'
+import {
+	TASK_SORT_PRESETS,
+	findTaskSortPreset,
+	isTaskSortPresetKey,
+	taskSortParams,
+} from '@/helpers/taskSortPresets'
 
 import XButton from '@/components/input/Button.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
@@ -186,6 +192,23 @@ function save() {
 	})
 }
 
+// The view's saved sort, offered as fixed presets. Gantt orders by dates itself.
+const supportsDefaultSort = computed(() => view.value?.view_kind !== 'gantt')
+const defaultSort = computed<string>({
+	get: () => findTaskSortPreset(view.value?.filter.sort_by, view.value?.filter.order_by) ?? '',
+	set(key) {
+		if (!view.value) {
+			return
+		}
+		const params = taskSortParams(isTaskSortPresetKey(key) ? key : null)
+		view.value.filter = {
+			...view.value.filter,
+			sort_by: params.sort_by ?? [],
+			order_by: params.order_by ?? [],
+		}
+	},
+})
+
 const titleValid = ref(true)
 
 function validateTitle() {
@@ -265,6 +288,34 @@ function handleBubbleSave(event: FocusEvent) {
 				{{ $t('filters.attributes.includeNulls') }}
 			</FancyCheckbox>
 		</div>
+
+		<FormField
+			v-if="supportsDefaultSort"
+			:label="$t('project.views.defaultSort')"
+		>
+			<template #default="{ id }">
+				<div class="select">
+					<select
+						:id="id"
+						v-model="defaultSort"
+					>
+						<option value="">
+							{{ $t('project.views.defaultSortNone') }}
+						</option>
+						<option
+							v-for="preset in TASK_SORT_PRESETS"
+							:key="preset.key"
+							:value="preset.key"
+						>
+							{{ $t(`project.sortPresets.${preset.key}`) }}
+						</option>
+					</select>
+				</div>
+				<p class="help">
+					{{ $t('project.views.defaultSortHint') }}
+				</p>
+			</template>
+		</FormField>
 
 		<div
 			v-if="view.view_kind === 'kanban'"

@@ -78,6 +78,12 @@
 						</Card>
 					</template>
 				</Popup>
+				<FancyCheckbox
+					v-model="showDone"
+					class="show-done mie-2"
+				>
+					{{ $t('project.table.showDone') }}
+				</FancyCheckbox>
 				<FilterPopup
 					v-if="!isSavedFilterProject({id: projectId})"
 					v-model="params"
@@ -375,6 +381,7 @@ import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import {getTaskIdentifier} from '@/helpers/task'
 import { camelCase } from 'change-case'
 import {isSavedFilterProject} from '@/client/queries/projects'
+import {sortByFromParams} from '@/helpers/taskSortPresets'
 import {useProjects} from '@/composables/useProjects'
 import {useCurrentProject} from '@/composables/useCurrentProject'
 import {PERMISSIONS as Permissions} from '@/constants/permissions'
@@ -420,13 +427,28 @@ const SORT_BY_DEFAULT: SortBy = {
 }
 
 const activeColumns = useStorage('tableViewColumns', {...ACTIVE_COLUMNS_DEFAULT})
-const sortBy = useStorage<SortBy>('tableViewSortBy', {...SORT_BY_DEFAULT})
+
+// Completed tasks are hidden unless shown for this view; remembered per view in this browser.
+const showDoneByView = useStorage<Record<number, boolean>>('tableViewShowDone', {})
+const showDone = computed({
+	get: () => showDoneByView.value[props.viewId] ?? false,
+	set(value: boolean) {
+		showDoneByView.value = {...showDoneByView.value, [props.viewId]: value}
+	},
+})
+
+// A sort saved on the view is the starting point; otherwise newest task number first.
+const viewSortDefault = computed<SortBy>(() => {
+	const view = project.value?.views.find(v => v.id === props.viewId)
+	return (sortByFromParams(view?.filter?.sort_by, view?.filter?.order_by) as SortBy | null) ?? SORT_BY_DEFAULT
+})
 
 const taskList = useTaskList(
-	() => props.projectId, 
-	() => props.viewId, 
-	sortBy.value,
+	() => props.projectId,
+	() => props.viewId,
+	viewSortDefault,
 	() => ['comment_count', 'is_unread'],
+	{hideDone: () => !showDone.value},
 )
 
 const {
@@ -438,22 +460,23 @@ const {
 const loading = useDelayedLoading(taskList.loading)
 const tasks: Ref<TaskResponse[]> = taskList.tasks
 
+// The sort lives in the URL and is remembered per view, so the header arrows read the same state.
+const sortBy = sortByParam
+
+// Hiding a column drops its sort, so the table never sorts by something it doesn't show.
 watch(
 	() => activeColumns.value,
-	() => setActiveColumnsSortParam(),
+	columns => {
+		const visible = (Object.keys(sortBy.value) as (keyof SortBy)[])
+			.filter(prop => columns[camelCase(prop) as keyof typeof columns])
+		if (visible.length !== Object.keys(sortBy.value).length) {
+			sortBy.value = Object.fromEntries(visible.map(key => [key, sortBy.value[key]])) as SortBy
+		}
+	},
 	{deep: true},
 )
 
-const {sort, ariaSort} = useTableSort<keyof SortBy>(sortBy, setActiveColumnsSortParam)
-
-function setActiveColumnsSortParam() {
-	sortByParam.value = (Object.keys(sortBy.value) as (keyof SortBy)[])
-		.filter(prop => activeColumns.value[camelCase(prop) as keyof typeof activeColumns.value])
-		.reduce<SortBy>((obj, key) => {
-			obj[key] = sortBy.value[key]
-			return obj
-		}, {})
-}
+const {sort, ariaSort} = useTableSort<keyof SortBy>(sortBy, () => {})
 
 // TODO: re-enable opening task detail in modal
 // const router = useRouter()

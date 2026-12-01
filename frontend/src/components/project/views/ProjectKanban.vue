@@ -7,6 +7,23 @@
 	>
 		<template #header>
 			<div class="filter-container">
+				<div
+					v-tooltip="isSorted && canWrite ? $t('project.kanban.sortManualHint') : undefined"
+					class="select kanban-sort mie-2"
+				>
+					<select
+						v-model="sortChoice"
+						:aria-label="$t('project.sortPresets.label')"
+					>
+						<option
+							v-for="option in sortOptions"
+							:key="option.value"
+							:value="option.value"
+						>
+							{{ option.label }}
+						</option>
+					</select>
+				</div>
 				<FilterPopup
 					v-if="!isSavedFilterProject(project)"
 					v-model="params"
@@ -166,6 +183,7 @@
 									:delay="isTouchDevice ? 300 : 1000"
 									:model-value="bucket.tasks"
 									:group="{name: 'tasks', put: shouldAcceptDrop(bucket) && !dragBucket}"
+									:sort="!isSorted"
 									:disabled="!canWrite"
 									:data-bucket-index="bucketIndex"
 									tag="ul"
@@ -313,6 +331,13 @@ import {
 	useLoadBucketPageMutation,
 } from '@/client/queries/kanbanMutations'
 import {computed, nextTick, ref, watch, toRef} from 'vue'
+import {useStorage} from '@vueuse/core'
+import {
+	TASK_SORT_PRESETS,
+	findTaskSortPreset,
+	isTaskSortPresetKey,
+	taskSortParams,
+} from '@/helpers/taskSortPresets'
 import {useQuery, useQueryClient} from '@tanstack/vue-query'
 import {useRouter} from 'vue-router'
 import {useRouteQuery} from '@vueuse/router'
@@ -500,7 +525,47 @@ function onHandleTouchMove(e: TouchEvent) {
 	}
 }
 
-const boardParams = computed(() => ({...params.value, filter_timezone: authStore.settings.timezone}))
+// Card order: drag position (manual), the view's saved sort, or a preset picked here.
+// The pick is remembered per view in this browser.
+const MANUAL_SORT = 'manual'
+const VIEW_DEFAULT_SORT = 'view'
+const sortChoiceByView = useStorage<Record<number, string>>('kanbanViewSort', {})
+const viewSortPreset = computed(() => findTaskSortPreset(view.value?.filter?.sort_by, view.value?.filter?.order_by))
+const viewHasCustomSort = computed(() => (view.value?.filter?.sort_by?.length ?? 0) > 0 && viewSortPreset.value === null)
+const sortChoice = computed<string>({
+	get() {
+		const stored = sortChoiceByView.value[props.viewId]
+		if (stored === MANUAL_SORT || isTaskSortPresetKey(stored)) return stored
+		if (viewHasCustomSort.value) return VIEW_DEFAULT_SORT
+		return viewSortPreset.value ?? MANUAL_SORT
+	},
+	set(value) {
+		sortChoiceByView.value = {...sortChoiceByView.value, [props.viewId]: value}
+	},
+})
+const sortOptions = computed(() => [
+	...(viewHasCustomSort.value ? [{value: VIEW_DEFAULT_SORT, label: t('project.sortPresets.viewDefault')}] : []),
+	{value: MANUAL_SORT, label: t('project.sortPresets.manual')},
+	...TASK_SORT_PRESETS.map(preset => ({value: preset.key, label: t(`project.sortPresets.${preset.key}`)})),
+])
+const isSorted = computed(() => sortChoice.value !== MANUAL_SORT)
+const sortParams = computed(() => {
+	if (sortChoice.value === MANUAL_SORT) {
+		// Position first, so a sort saved on the view only breaks ties.
+		return {sort_by: ['position'], order_by: ['asc' as const]}
+	}
+	// The backend applies the view's own sort when none is sent.
+	if (sortChoice.value === VIEW_DEFAULT_SORT || sortChoice.value === viewSortPreset.value) {
+		return {sort_by: [], order_by: []}
+	}
+	return taskSortParams(isTaskSortPresetKey(sortChoice.value) ? sortChoice.value : null)
+})
+
+const boardParams = computed(() => ({
+	...params.value,
+	...sortParams.value,
+	filter_timezone: authStore.settings.timezone,
+}))
 const board = useKanban(projectId, () => props.viewId, boardParams)
 const queryClient = useQueryClient()
 const buckets = board.buckets
@@ -599,6 +664,8 @@ async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent
 			const result = await moveMutation.mutateAsync({project, view, bucket: bucket.id, task})
 			if (result.bucket_id !== undefined && result.bucket_id !== bucket.id) return
 		}
+		// While sorted, the neighbours are in sorted order, so they say nothing about manual position.
+		if (isSorted.value) return
 		await positionMutation.mutateAsync({
 			taskId: task.id,
 			project_view_id: view,

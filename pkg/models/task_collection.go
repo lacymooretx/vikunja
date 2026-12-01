@@ -189,6 +189,46 @@ func (tf *TaskCollection) mergeRequestFilter(request *TaskCollection) {
 	}
 }
 
+// appendViewSort adds a view's saved sort after the request's own sort, so a
+// sort the caller asked for wins and the view's sort breaks ties. Request
+// order_by is padded to its sort_by length first, keeping the pairs aligned.
+func (tf *TaskCollection) appendViewSort(viewFilter *TaskCollection) {
+	if viewFilter == nil || len(viewFilter.SortBy) == 0 {
+		return
+	}
+
+	seen := make(map[string]bool, len(tf.SortBy))
+	for _, s := range tf.SortBy {
+		seen[s] = true
+	}
+
+	orderBy := make([]string, 0, len(tf.SortBy)+len(viewFilter.SortBy))
+	for i := range tf.SortBy {
+		order := orderAscending.String()
+		if i < len(tf.OrderBy) {
+			order = tf.OrderBy[i]
+		}
+		orderBy = append(orderBy, order)
+	}
+
+	sortBy := append([]string{}, tf.SortBy...)
+	for i, s := range viewFilter.SortBy {
+		if seen[s] {
+			continue
+		}
+		seen[s] = true
+		order := orderAscending.String()
+		if i < len(viewFilter.OrderBy) {
+			order = viewFilter.OrderBy[i]
+		}
+		sortBy = append(sortBy, s)
+		orderBy = append(orderBy, order)
+	}
+
+	tf.SortBy = sortBy
+	tf.OrderBy = orderBy
+}
+
 // SetForceFlatTasks makes ReadAll return a flat []*Task even for a kanban view.
 // The v2 tasks endpoint uses it; v1 leaves it unset for the polymorphic shape.
 func (tf *TaskCollection) SetForceFlatTasks() {
@@ -370,6 +410,8 @@ func (tf *TaskCollection) ReadAll(s *xorm.Session, a web.Auth, search string, pa
 			if view.Filter.FilterIncludeNulls {
 				tf.FilterIncludeNulls = true
 			}
+
+			tf.appendViewSort(view.Filter)
 		}
 
 		if strings.Contains(tf.Filter, taskPropertyBucketID) {

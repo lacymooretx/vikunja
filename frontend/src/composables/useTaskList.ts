@@ -1,4 +1,4 @@
-import {ref, shallowRef, watch, computed, type ComputedGetter} from 'vue'
+import {ref, shallowRef, watch, computed, toValue, type ComputedGetter, type MaybeRefOrGetter} from 'vue'
 import {useRouter, isNavigationFailure} from 'vue-router'
 import type {LocationQueryRaw} from 'vue-router'
 import {useRouteQuery} from '@vueuse/router'
@@ -78,6 +78,23 @@ export function buildStoredQuery(state: TaskListQueryState): LocationQueryRaw {
 	return query
 }
 
+/**
+ * Adds `done = false` to a filter so completed tasks are left out. A filter that
+ * already mentions done is the user's own choice and is left as it is.
+ */
+export function withDoneHidden(filter: string | undefined, hideDone: boolean): string {
+	const current = (filter ?? '').trim()
+	if (!hideDone || /\bdone\b/.test(current)) {
+		return current
+	}
+	return current === '' ? 'done = false' : `(${current}) && done = false`
+}
+
+export interface TaskListOptions {
+	/** Leave completed tasks out unless the filter asks about done itself. */
+	hideDone?: MaybeRefOrGetter<boolean>
+}
+
 // The id is only a tie-breaker for the explicitly selected sort fields.
 function formatSortOrder(sortBy: SortBy, params: TaskFilterParams): TaskFilterParams {
 	const sortKeys = Object.keys(sortBy) as (keyof SortBy)[]
@@ -97,10 +114,13 @@ function formatSortOrder(sortBy: SortBy, params: TaskFilterParams): TaskFilterPa
 export function useTaskList(
 	projectIdGetter: ComputedGetter<number>,
 	projectViewIdGetter: ComputedGetter<number>,
-	sortByDefault: SortBy = SORT_BY_DEFAULT,
+	sortByDefaultSource: MaybeRefOrGetter<SortBy> = SORT_BY_DEFAULT,
 	expandGetter: ComputedGetter<TaskExpansion> = () => ['subtasks'],
+	options: TaskListOptions = {},
 ) {
 	
+	// A getter lets a view's saved sort, which loads with the project, become the default.
+	const sortByDefault = computed<SortBy>(() => toValue(sortByDefaultSource))
 	const projectId = computed(() => projectIdGetter())
 	const projectViewId = computed(() => projectViewIdGetter())
 
@@ -124,11 +144,11 @@ export function useTaskList(
 	const sortBy = computed<SortBy>({
 		get() {
 			const raw = sortQuery.value as string | undefined
-			if (!raw) return {...sortByDefault}
-			return parseSortQuery(raw, sortByDefault)
+			if (!raw) return {...sortByDefault.value}
+			return parseSortQuery(raw, sortByDefault.value)
 		},
 		set(val: SortBy) {
-			sortQuery.value = serializeSortBy(val, sortByDefault) || undefined
+			sortQuery.value = serializeSortBy(val, sortByDefault.value) || undefined
 		},
 	})
 
@@ -207,6 +227,7 @@ export function useTaskList(
 		view: projectViewId.value,
 		params: {
 			...allParams.value,
+			filter: withDoneHidden(allParams.value.filter, toValue(options.hideDone) ?? false),
 			filter_timezone: authStore.settings.timezone,
 			expand: expandGetter(),
 		},

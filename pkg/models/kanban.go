@@ -158,6 +158,39 @@ func (b *Bucket) ReadAll(s *xorm.Session, auth web.Auth, _ string, _ int, _ int)
 	return buckets, len(buckets), int64(len(buckets)), nil
 }
 
+// kanbanSortParams keeps a requested (or view-saved) sort for the tasks in each
+// bucket and always ends with the bucket's drag position, so manual order still
+// breaks ties. Without a requested sort, tasks follow drag position only.
+// The position param is rebuilt for this view, so a position sort that was
+// placed earlier in the list keeps its place and direction.
+func kanbanSortParams(requested []*sortParam, viewID int64) []*sortParam {
+	sort := make([]*sortParam, 0, len(requested)+1)
+	hasPosition := false
+	for _, param := range requested {
+		if param.sortBy == taskPropertyPosition {
+			if hasPosition {
+				continue
+			}
+			hasPosition = true
+			sort = append(sort, &sortParam{
+				projectViewID: viewID,
+				orderBy:       param.orderBy,
+				sortBy:        taskPropertyPosition,
+			})
+			continue
+		}
+		sort = append(sort, param)
+	}
+	if !hasPosition {
+		sort = append(sort, &sortParam{
+			projectViewID: viewID,
+			orderBy:       orderAscending,
+			sortBy:        taskPropertyPosition,
+		})
+	}
+	return sort
+}
+
 func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Project, opts *taskSearchOptions, auth web.Auth) (bucketsWithTasks []*Bucket, err error) {
 	// Get all buckets for this project
 	buckets := []*Bucket{}
@@ -209,13 +242,7 @@ func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Pr
 	tasks := []*Task{}
 
 	opts.projectViewID = view.ID
-	opts.sortby = []*sortParam{
-		{
-			projectViewID: view.ID,
-			orderBy:       orderAscending,
-			sortBy:        taskPropertyPosition,
-		},
-	}
+	opts.sortby = kanbanSortParams(opts.sortby, view.ID)
 
 	for _, filter := range opts.parsedFilters {
 		if filter.field == taskPropertyBucketID {

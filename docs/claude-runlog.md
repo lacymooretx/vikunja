@@ -51,3 +51,27 @@
 - Uncommitted: nothing, in `~/code/vikunja` or `~/code/vikunja-mcp`.
 - Not pushed: branch `aspendora` here and `master` in vikunja-mcp. Push only when Lacy asks.
 - Open offers (not requested): make a Print layout the default once Lacy picks one; clean up the 14 upstream lint warnings.
+
+## 2026-11-30: Sorting and done-task UX for Table and Kanban (times US Central)
+
+Lacy asked how to sort Kanban by priority (not possible: cards follow drag order) and said the Table view shows completed tasks and the experience needs a big improvement. Lacy approved all four changes ("all"). Tracked as Phase 1 in `docs/app-build-progress.md`.
+
+Plan:
+- [x] A. Backend: apply a view's saved sort (`view.filter.sort_by/order_by`) after the request's sort; Kanban buckets keep the request/view sort, with drag position as tiebreaker. Go tests.
+- [x] B. Shared sort presets helper (`helpers/taskSortPresets.ts`) + tests.
+- [x] C. View settings: "Default sort" select in `ViewEditForm.vue` (table/list/kanban).
+- [x] D. Table: hide done tasks by default with a per-view "Show done tasks" toggle; header arrows follow the per-view sort; default sort = view's saved sort.
+- [x] E. Kanban: sort dropdown in the header, remembered per view; reordering within a bucket is off while a sort is active (moving between buckets still works).
+- [x] F. Verify: Go tests, frontend unit tests, vue-tsc, lint, stylelint, browser check.
+
+Notes: a view's sort was stored by the API but ignored (`pkg/models/task_collection.go` applies only the view's filter, search and include-nulls). Kanban forced `position` order in `GetTasksInBucketsForView` (`pkg/models/kanban.go`). Table sort was already remembered per view via the `viewFilters` localStorage store, but the header arrows read a separate global `tableViewSortBy` key.
+
+- [x] **21:00** A: `TaskCollection.appendViewSort` (`pkg/models/task_collection.go`) and `kanbanSortParams` (`pkg/models/kanban.go`). New `pkg/models/task_collection_view_sort_test.go`; `mage test:filter` on the 4 new tests: ok.
+- [x] **21:05** B: `frontend/src/helpers/taskSortPresets.ts` + test. Strings added to `en.json` only (`project.sortPresets.*`, `project.table.showDone`, `project.kanban.sortManualHint`, `project.views.defaultSort*`).
+- [x] **21:10** C/D/E: `ViewEditForm.vue` default-sort select; `useTaskList` takes a reactive default sort and a `hideDone` option (`withDoneHidden`); `ProjectTable.vue` show-done toggle, view default sort, arrows read the per-view URL sort; `ProjectKanban.vue` sort select (`kanbanViewSort` localStorage), `:sort="!isSorted"`, and no position write while sorted.
+- [x] **21:20** Checks: vue-tsc clean; ESLint 0 errors (the same 14 upstream warnings); stylelint clean; vitest 2918/2918 unit tests (bare `npx vitest` also collects Playwright specs under `tests/e2e`, which is why it reported 91 failed files; use `pnpm test:unit`). golangci-lint v2.14.0 (via `go run`, not installed locally) on `pkg/models`: 0 issues.
+- [x] **21:25** Browser check on a local copy (backend binary in the scratchpad on sqlite :3456, `pnpm dev` :4173, seeded user `demo` and project "Sort test" with 10 tasks). Table: done tasks hidden; toggle shows them; Title sort and the toggle survive a reload with correct arrows; the view's saved sort (priority, due date) applies by default. Kanban: Sort menu reorders cards by priority; dragging to another bucket saves (checked via API); dragging within a bucket is blocked and wrote no positions. View settings: Default sort picker shows and saves the view sort (`filter.sort_by=["title"]` read back). Only console errors were from a browser extension.
+- [x] **21:28** Stopped both local servers (ports 3456/4173 free) and closed the browser tab. Doc: `docs/sorting-and-done-tasks.md`.
+- Not committed or deployed yet; waiting on Lacy at the phase gate.
+- Next: Lacy approves → commit, tag rollback image, deploy to docker-apps the same way as the 2026-11-17 deploys, then write the Hudu how-to.
+- **21:35** Note from the gitea session: `~/code/vikunja-mcp` is moving to Gitea (`git@git.aspendora.com:aspendora/vikunja-mcp.git`), which mirrors to GitHub. Never push vikunja-mcp straight to GitHub. This repo (the vikunja fork) is unchanged tonight. Nothing in this session touches vikunja-mcp.

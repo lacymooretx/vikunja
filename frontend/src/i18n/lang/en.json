@@ -606,7 +606,8 @@
     "table": {
       "title": "Table",
       "columns": "Columns",
-      "sortBy": "Sort by {column}"
+      "sortBy": "Sort by {column}",
+      "showDone": "Show done tasks"
     },
     "kanban": {
       "title": "Kanban",
@@ -633,7 +634,8 @@
       "collapse": "Collapse this bucket",
       "bucketLimitReached": "You have reached the bucket limit. Remove tasks or increase the limit to add new tasks.",
       "bucketLimitReachedShort": "Limit reached",
-      "bucketOptions": "Bucket options"
+      "bucketOptions": "Bucket options",
+      "sortManualHint": "Cards are sorted, so you can move them between buckets but not reorder them within one. Choose \"Manual order\" to drag them into your own order."
     },
     "pseudo": {
       "favorites": {
@@ -676,7 +678,20 @@
       "deleteText": "Are you sure you want to remove this view? It will no longer be possible to use it to view tasks in this project. This action won't delete any tasks. This cannot be undone!",
       "deleteSuccess": "The view was deleted successfully.",
       "onlyAdminsCanEdit": "Only project admins can edit views.",
-      "updateSuccess": "The view was updated successfully."
+      "updateSuccess": "The view was updated successfully.",
+      "defaultSort": "Default sort",
+      "defaultSortNone": "None (each view's usual order)",
+      "defaultSortHint": "Used when nobody has picked a sort. A sort chosen in the view still takes precedence."
+    },
+    "sortPresets": {
+      "label": "Sort",
+      "manual": "Manual order",
+      "viewDefault": "View default",
+      "priority": "Priority (highest first)",
+      "dueDate": "Due date (soonest first)",
+      "created": "Newest first",
+      "updated": "Recently updated",
+      "title": "Title (A–Z)"
     }
   },
   "filters": {
