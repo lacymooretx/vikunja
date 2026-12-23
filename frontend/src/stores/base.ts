@@ -11,6 +11,7 @@ import type {QuickAddPrefill} from '@/helpers/quickAddPrefill'
 import {useMenuActive} from '@/composables/useMenuActive'
 
 import {useAuthStore} from '@/stores/auth'
+import {useConfigStore} from '@/stores/config'
 import router from '@/router'
 import {queryClient} from '@/client/queryClient'
 import {projectQuery, type ProjectResponse} from '@/client/queries/projects'
@@ -24,6 +25,7 @@ function isRateLimited(e: unknown) {
 
 export const useBaseStore = defineStore('base', () => {
 	const authStore = useAuthStore()
+	const configStore = useConfigStore()
 
 	const {t} = useI18n()
 
@@ -96,6 +98,7 @@ export const useBaseStore = defineStore('base', () => {
 	}
 
 	async function hydrateConfig() {
+		error.value = ''
 		try {
 			if (isDesktopApp()) {
 				// On desktop, ignore the default window.API_URL (set by index.html)
@@ -132,19 +135,24 @@ export const useBaseStore = defineStore('base', () => {
 	// navigation without deadlocking on router.isReady().
 	const appReady = hydrateConfig()
 
+	async function markReady() {
+		await router.isReady()
+		// Without the server's config the login page would offer the default auth methods.
+		if (error.value !== '' && configStore.version === '') {
+			return
+		}
+		ready.value = true
+	}
+
 	async function loadApp() {
 		// Re-hydrates (used when the user selects a new API URL from Ready.vue).
 		await hydrateConfig()
-		await router.isReady()
-		ready.value = true
+		await markReady()
 	}
 
 	// Initial load: wait on the in-flight hydration, then mark ready once
 	// the router has settled.
-	appReady.then(async () => {
-		await router.isReady()
-		ready.value = true
-	})
+	appReady.then(markReady)
 
 	return {
 		error: readonly(error),

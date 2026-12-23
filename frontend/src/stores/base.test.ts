@@ -78,6 +78,9 @@ vi.mock('@/composables/useMenuActive', async () => {
 
 import {useAuthStore} from './auth'
 import {ERROR_RATE_LIMITED, useBaseStore} from './base'
+import {useConfigStore} from './config'
+import {checkAndSetApiUrl} from '@/helpers/checkAndSetApiUrl'
+import {InvalidApiUrlProvidedError} from '@/helpers/apiUrl'
 
 function project(id: number): ProjectResponse {
 	return {
@@ -195,5 +198,38 @@ describe('base store identity reset', () => {
 		await store.appReady
 
 		expect(store.error).toBe(ERROR_RATE_LIMITED)
+	})
+})
+
+describe('base store boot without server config', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		auth.token = null
+	})
+
+	it('stays on the error screen until the config loads', async () => {
+		vi.mocked(checkAndSetApiUrl).mockRejectedValueOnce(new InvalidApiUrlProvidedError())
+		const store = useBaseStore()
+		await store.appReady
+		await new Promise(resolve => setTimeout(resolve))
+
+		expect(store.error).toBe('apiConfig.error')
+		expect(store.ready).toBe(false)
+
+		await store.loadApp()
+
+		expect(store.error).toBe('')
+		expect(store.ready).toBe(true)
+	})
+
+	it('still opens the app when only a later boot step fails', async () => {
+		vi.mocked(checkAndSetApiUrl).mockImplementationOnce(async () => {
+			useConfigStore().setConfig({version: 'v2'} as Parameters<ReturnType<typeof useConfigStore>['setConfig']>[0])
+			throw new Error('later failure')
+		})
+		const store = useBaseStore()
+		await store.appReady
+
+		await vi.waitFor(() => expect(store.ready).toBe(true))
 	})
 })

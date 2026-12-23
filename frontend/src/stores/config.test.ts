@@ -7,6 +7,7 @@ import {computed} from 'vue'
 
 import {useConfigStore} from './config'
 import {InvalidApiUrlProvidedError} from '@/helpers/apiUrl'
+import {removeToken} from '@/helpers/auth'
 
 describe('config store', () => {
 	beforeEach(() => {
@@ -214,6 +215,25 @@ describe('config store', () => {
 
 			expect(store.version).toBe('')
 		})
+	})
+
+	it('applies the response when an expired session is dropped mid-request', async () => {
+		window.API_URL = 'https://example.test'
+		localStorage.setItem('token', `header.${btoa(JSON.stringify({id: 1, type: 1, exp: 0}))}.signature`)
+		sdk.info.mockImplementation(async () => {
+			removeToken()
+			return {
+				data: {
+					version: 'v2',
+					auth: {local: {enabled: false, registration_enabled: false}},
+				},
+			}
+		})
+		const store = useConfigStore()
+
+		await expect(store.update()).resolves.toBe(true)
+
+		expect(store.auth.local).toEqual({enabled: false, registration_enabled: false})
 	})
 
 	describe('apiBase', () => {
