@@ -25,3 +25,9 @@ Verification (2026-11-30, CST):
 Docs: `docs/sorting-and-done-tasks.md`.
 
 Status: **Approved and deployed 2026-11-30 ~23:00 CST.** Commit 656719d26 (pushed to Gitea 23:12). Rollback image `aspendora/vikunja:pre-sorting-2026-11-30`. Verified live (bundle contains the new code; Kanban API sorts by priority). Hudu runbook article 681 updated.
+
+## Phase 2: All tasks page, 2026-12-23
+
+Goal: one list of every task across projects, sortable by due date, created and other fields. Deliverable: `/tasks/all` (see `docs/all-tasks.md`). Verified with unit tests, type check, lint and a local browser check.
+
+Status: **deployed 2026-12-23 13:54 CST** (commit 1419e47c3) together with the login form fix (9faa46f33).

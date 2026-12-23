@@ -87,3 +87,5 @@ Notes: a view's sort was stored by the API but ignored (`pkg/models/task_collect
 - [x] **13:45** Lacy also asked for a view of all cards, sortable by due date, created and more: new `/tasks/all` page. See `docs/all-tasks.md`.
 - [x] **13:46** Checks: 2927/2927 unit tests (two shards), vue-tsc clean, ESLint 0 errors (14 old warnings), stylelint clean. Two earlier vitest runs failed to load `virtual:intlify-i18n-0` (also without these changes); it is intermittent, a rerun passes.
 - [x] **13:49** Browser check on a local copy: sorting, filters, search and remembered settings work. With `/info` delayed 1.8 s and an expired token, the old code shows the false login form and the new code does not.
+- [x] **13:50** Pushed 9faa46f33 and 1419e47c3 to Gitea (gitleaks clean; the repo has no Actions runs).
+- [x] **13:54** Deployed both (Lacy approved the fix and its deploy; the page was added to the same request). Rollback image `aspendora/vikunja:pre-all-tasks-2026-12-23`. Live: health OK, info reports local login off and Entra on, bundle contains `tasks/all`, no error log lines. Hudu article 681 updated and read back.
