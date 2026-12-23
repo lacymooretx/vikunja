@@ -79,3 +79,11 @@ Notes: a view's sort was stored by the API but ignored (`pkg/models/task_collect
 - [x] **23:06** Gitea session moved this repo's `origin` to `git@git.aspendora.com:forks/vikunja.git` (GitHub is now a push mirror; never push to GitHub directly, never use "Sync fork"). 656719d26 is still local, ahead 1.
 - [x] **23:08** Added "Sorting boards and hiding finished tasks" to Hudu runbook article 681 and read it back.
 - [x] **23:12** Lacy said "Go": pushed 656719d26 and 609efe563 to origin (Gitea, `forks/vikunja`), e94df5069..609efe563. GitHub gets it via the Gitea push mirror.
+
+## 2026-12-23: False password login form, All tasks page (times US Central)
+
+- [x] **13:39 CST** Lacy saw a password login form on tasks.aspendora.com (Entra only). Cause: at 13:35:58 the expired session's token refresh failed (401) while `/api/v2/info` was in flight; `config.update()` discarded the answer because the session epoch changed, and the app rendered with default config (local login and registration on). Server config was right all along.
+- [x] **13:43** Fix (9faa46f33): `stores/config.ts` discards `/info` only if the API URL changed; `stores/base.ts` stays on the error screen when the config never loaded. Tests in `config.test.ts` and `base.test.ts`.
+- [x] **13:45** Lacy also asked for a view of all cards, sortable by due date, created and more: new `/tasks/all` page. See `docs/all-tasks.md`.
+- [x] **13:46** Checks: 2927/2927 unit tests (two shards), vue-tsc clean, ESLint 0 errors (14 old warnings), stylelint clean. Two earlier vitest runs failed to load `virtual:intlify-i18n-0` (also without these changes); it is intermittent, a rerun passes.
+- [x] **13:49** Browser check on a local copy: sorting, filters, search and remembered settings work. With `/info` delayed 1.8 s and an expired token, the old code shows the false login form and the new code does not.

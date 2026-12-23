@@ -249,6 +249,11 @@ const router = createRouter({
 			}),
 		},
 		{
+			path: '/tasks/all',
+			name: 'tasks.all',
+			component: () => import('@/views/tasks/AllTasks.vue'),
+		},
+		{
 			path: '/tasks/print',
 			name: 'tasks.print',
 			component: () => import('@/views/tasks/PrintTasks.vue'),

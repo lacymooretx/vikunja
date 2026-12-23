@@ -904,6 +904,7 @@
     "toggleChildProjects": "Toggle sub-projects",
     "main": "Main navigation",
     "savedFilters": "Saved filters",
+    "allTasks": "All tasks",
     "print": "Print",
     "stats": "Stats"
   },
@@ -1399,6 +1400,19 @@
       "dateTime": "Combine any of the date formats with \"{time}\" (or {timePM}) to set a time.",
       "repeats": "Repeating tasks",
       "repeatsDescription": "To set a task as repeating in an interval, simply add '{suffix}' to the task text. The amount needs to be a number and can be omitted to use just the type (see examples)."
+    },
+    "all": {
+      "title": "All tasks",
+      "count": "{count} task | {count} tasks",
+      "search": "Search",
+      "order": {
+        "earliest": "Earliest first",
+        "latest": "Latest first",
+        "highest": "Highest first",
+        "lowest": "Lowest first",
+        "az": "A–Z",
+        "za": "Z–A"
+      }
     },
     "stats": {
       "heading": "Task stats: {scope}",

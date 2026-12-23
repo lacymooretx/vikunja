@@ -42,6 +42,14 @@
 					</RouterLink>
 				</li>
 				<li>
+					<RouterLink :to="{ name: 'tasks.all'}">
+						<span class="menu-item-icon icon">
+							<Icon icon="list" />
+						</span>
+						{{ $t('navigation.allTasks') }}
+					</RouterLink>
+				</li>
+				<li>
 					<RouterLink :to="{ name: 'tasks.print'}">
 						<span class="menu-item-icon icon">
 							<Icon icon="print" />

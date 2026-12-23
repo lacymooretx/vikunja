@@ -69,6 +69,7 @@ import {
 	faSignOutAlt,
 	faSitemap,
 	faSort,
+	faSortDown,
 	faSortUp,
 	faStar as faStarSolid,
 	faStop,
@@ -192,6 +193,7 @@ library.add(faShareAlt)
 library.add(faSignOutAlt)
 library.add(faSitemap)
 library.add(faSort)
+library.add(faSortDown)
 library.add(faSortUp)
 library.add(faStar)
 library.add(faStarSolid)
